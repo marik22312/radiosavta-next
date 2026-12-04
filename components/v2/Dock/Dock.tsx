@@ -5,6 +5,7 @@ import { Origins } from "../../../api/Mixpanel.api";
 import { useLiveToggle } from "../useLiveToggle";
 import { useNowPlaying } from "../useNowPlaying";
 import { Equalizer } from "../Equalizer/Equalizer";
+import { Marquee } from "../Marquee/Marquee";
 import { dockGeometryVars } from "../dockGeometry";
 import { useDockVisible } from "./useDockVisible";
 import logo from "../../../public/assets/logo_round.png";
@@ -42,9 +43,7 @@ export const Dock: React.FC = () => {
         </div>
         <div className={styles.status}>
           {isPlaying && <Equalizer className={styles.eq} />}
-          <span className={styles.ellipsis} title={nowPlaying?.song}>
-            {label}
-          </span>
+          <Marquee className={styles.song} text={label} />
         </div>
       </div>
       <button

@@ -113,6 +113,12 @@
   flex-shrink: 0;
 }
 
+/* Inside the .status flex row, so it gets the width left after the
+   equalizer and truncates or slides within it. */
+.song {
+  flex: 0 1 auto;
+}
+
 .eq {
   --eq-height: 12px;
   --eq-bar: 3px;
