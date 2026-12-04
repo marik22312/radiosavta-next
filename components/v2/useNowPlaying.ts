@@ -1,7 +1,8 @@
-import { useCurrentSongTitle } from "../../hook/useCurrentSongTitle";
+import { useQuery } from "react-query";
+import { getNowPlaying, NowPlayingResponse } from "../../api/NowPlaying.api";
 
-// How often to poll the stream metadata while the live stream is on.
-const REFRESH_INTERVAL_MS = 10000;
+// How often to poll while the live stream is on. Matches the API's cache.
+const REFRESH_INTERVAL_MS = 15000;
 
 // Icecast titles usually come as "Artist - Song".
 const SEPARATOR = " - ";
@@ -11,40 +12,56 @@ export interface NowPlaying {
   artist: string;
 }
 
-export const parseStreamTitle = (
-  streamTitle?: string,
-  streamer?: string
+// Stream titles often carry doubled spaces.
+const clean = (value?: string | null) =>
+  (value ?? "").replace(/\s+/g, " ").trim();
+
+const splitStreamTitle = (text: string): NowPlaying | null => {
+  const title = clean(text);
+  const separatorAt = title.indexOf(SEPARATOR);
+  if (separatorAt < 0) {
+    return title ? { song: title, artist: "" } : null;
+  }
+  const artist = title.slice(0, separatorAt).trim();
+  const song = title.slice(separatorAt + SEPARATOR.length).trim();
+  if (!song) {
+    return artist ? { song: artist, artist: "" } : null;
+  }
+  return { song, artist };
+};
+
+export const parseNowPlaying = (
+  data?: NowPlayingResponse
 ): NowPlaying | null => {
-  const title = streamTitle?.trim();
-  if (!title) {
+  const track = data?.now_playing?.song;
+  if (!data?.is_online || !track) {
     return null;
   }
 
-  const separatorAt = title.indexOf(SEPARATOR);
-  if (separatorAt > 0) {
-    const artist = title.slice(0, separatorAt).trim();
-    const song = title.slice(separatorAt + SEPARATOR.length).trim();
-    if (artist && song) {
-      return { song, artist };
-    }
+  // AzuraCast already splits the metadata; fall back to the raw title.
+  const title = clean(track.title);
+  const nowPlaying = title
+    ? { song: title, artist: clean(track.artist) }
+    : splitStreamTitle(track.text);
+  if (!nowPlaying) {
+    return null;
   }
 
-  // No artist in the title: fall back to whoever is on air.
-  const onAir = streamer?.trim();
-  return { song: title, artist: onAir && onAir !== "NA" ? onAir : "" };
+  // No artist on the track: credit the DJ when someone is broadcasting live.
+  if (!nowPlaying.artist && data.live.is_live) {
+    nowPlaying.artist = clean(data.live.streamer_name);
+  }
+  return nowPlaying;
 };
 
-// What's on the live stream right now (MAR-59), for the v2 player UI.
-// Polls only while the live stream is on, so idle visitors don't hit the
-// API. Shares the react-query cache with the rest of the site.
+// What's on the live stream right now (MAR-59), read from the station's
+// Icecast metadata via AzuraCast. Polls only while the live stream is on,
+// so idle visitors don't hit the API.
 export const useNowPlaying = (isOn: boolean): NowPlaying | null => {
-  const { songTitle, streamer } = useCurrentSongTitle({
+  const { data } = useQuery("nowPlaying", getNowPlaying, {
     enabled: isOn,
     refetchInterval: REFRESH_INTERVAL_MS,
   });
 
-  if (!isOn) {
-    return null;
-  }
-  return parseStreamTitle(songTitle, streamer);
+  return isOn ? parseNowPlaying(data) : null;
 };
