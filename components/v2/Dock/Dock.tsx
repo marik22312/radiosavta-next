@@ -3,6 +3,7 @@ import Image from "next/image";
 import cn from "classnames";
 import { Origins } from "../../../api/Mixpanel.api";
 import { useLiveToggle } from "../useLiveToggle";
+import { useNowPlaying } from "../useNowPlaying";
 import { Equalizer } from "../Equalizer/Equalizer";
 import { dockGeometryVars } from "../dockGeometry";
 import { useDockVisible } from "./useDockVisible";
@@ -17,12 +18,13 @@ const dockStyle = dockGeometryVars();
 export const Dock: React.FC = () => {
   const visible = useDockVisible();
   const { isOn, isLoading, isPlaying, toggle } = useLiveToggle(Origins.DOCK);
+  const nowPlaying = useNowPlaying(isOn);
 
   const label = !isOn
     ? "תקשיבו לסבתא"
     : isLoading
     ? "מתחבר…"
-    : "מנגן עכשיו";
+    : nowPlaying?.song || "מנגן עכשיו";
 
   return (
     <div
@@ -34,11 +36,15 @@ export const Dock: React.FC = () => {
       <div className={styles.info}>
         <div className={styles.station}>
           <span className={styles.liveDot} />
-          <span>רדיו סבתא · בשידור חי</span>
+          <span className={styles.ellipsis}>
+            {nowPlaying?.artist || "רדיו סבתא · בשידור חי"}
+          </span>
         </div>
         <div className={styles.status}>
           {isPlaying && <Equalizer className={styles.eq} />}
-          <span>{label}</span>
+          <span className={styles.ellipsis} title={nowPlaying?.song}>
+            {label}
+          </span>
         </div>
       </div>
       <button

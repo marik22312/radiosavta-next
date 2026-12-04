@@ -56,6 +56,8 @@
 
 .info {
   flex-grow: 1;
+  /* Lets long titles ellipsize instead of pushing the play button out. */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -93,6 +95,22 @@
   gap: 8px;
   font-size: 16px;
   font-weight: 700;
+}
+
+/* plaintext: titles take their own direction, so a Latin title in the RTL
+   dock truncates at its end rather than its start. */
+.ellipsis {
+  unicode-bidi: plaintext;
+  text-align: right;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.liveDot,
+.eq {
+  flex-shrink: 0;
 }
 
 .eq {
@@ -161,6 +179,7 @@
     flex-grow: 0;
     gap: 2px;
     min-width: 150px;
+    max-width: 320px;
   }
 
   .station {
