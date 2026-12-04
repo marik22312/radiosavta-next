@@ -173,6 +173,40 @@
   --eq-height: 18px;
 }
 
+/* Current song and artist (MAR-59). Two lines tall even when empty, so the
+   play area keeps its size while the title loads. */
+.nowPlaying {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: -8px;
+  text-align: center;
+}
+
+/* plaintext: see .ellipsis in Dock.module.css. */
+.song,
+.artist {
+  unicode-bidi: plaintext;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.song {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.artist {
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
 .scrollCue {
   display: none;
 }
@@ -235,6 +269,19 @@
     --eq-height: 20px;
   }
 
+  .nowPlaying {
+    min-height: 52px;
+    margin-top: -20px;
+  }
+
+  .song {
+    font-size: 20px;
+  }
+
+  .artist {
+    font-size: 17px;
+  }
+
   .scrollCue {
     position: absolute;
     bottom: 48px;
@@ -289,7 +336,8 @@
     }
 
     .ringsFade,
-    .status {
+    .status,
+    .nowPlaying {
       animation: hero-fade linear both;
       animation-timeline: scroll(root);
       animation-range: 0 calc(var(--flight-distance) / 2);

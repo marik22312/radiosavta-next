@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import cn from "classnames";
 import { Origins } from "../../../api/Mixpanel.api";
 import { useLiveToggle } from "../useLiveToggle";
+import { useNowPlaying } from "../useNowPlaying";
 import { Equalizer } from "../Equalizer/Equalizer";
 import { dockGeometryVars } from "../dockGeometry";
 import { onSectionLinkClick } from "../scrollToSection";
@@ -14,6 +15,7 @@ const heroStyle = dockGeometryVars();
 
 export const Hero: React.FC = () => {
   const { isOn, isLoading, isPlaying, toggle } = useLiveToggle(Origins.HERO);
+  const nowPlaying = useNowPlaying(isOn);
 
   const rootRef = useRef<HTMLElement>(null);
   const ringsRef = useRef<HTMLDivElement>(null);
@@ -77,6 +79,22 @@ export const Hero: React.FC = () => {
             <Equalizer className={styles.eq} />
           )}
           <span>{label}</span>
+        </div>
+
+        {/* Always rendered so the hero doesn't shift when a title arrives. */}
+        <div className={styles.nowPlaying} aria-live="polite">
+          {nowPlaying && (
+            <>
+              <span className={styles.song} title={nowPlaying.song}>
+                {nowPlaying.song}
+              </span>
+              {nowPlaying.artist && (
+                <span className={styles.artist} title={nowPlaying.artist}>
+                  {nowPlaying.artist}
+                </span>
+              )}
+            </>
+          )}
         </div>
       </div>
 
