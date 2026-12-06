@@ -30,6 +30,13 @@
   animation-delay: 0.1s;
 }
 
+/* Driven by the live stream analyser: heights are set per frame from JS. */
+.eq.live span {
+  animation: none;
+  transform: scaleY(0.3);
+  will-change: transform;
+}
+
 @keyframes eq {
   0%,
   100% {
