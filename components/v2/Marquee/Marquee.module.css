@@ -1,0 +1,44 @@
+/* Until it's known to scroll, the text is cut off with an ellipsis, which
+   is also the reduced-motion look. */
+.marquee {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.text {
+  white-space: nowrap;
+}
+
+/* Soft edges instead of letters sliced in half. The fades sit in a pad
+   around the text, cancelled by an equal negative margin, so the text
+   rests where it would anyway and both ends stop clear of the fade. The
+   overflow Marquee measures is the same with or without it. */
+.scrolling {
+  --fade: 10px;
+  margin-inline: calc(-1 * var(--fade));
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+/* A box of its own, so it can be translated. */
+.scrolling .text {
+  display: inline-block;
+  padding-inline: var(--fade);
+  will-change: transform;
+}
