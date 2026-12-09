@@ -105,8 +105,7 @@ export const Hero: React.FC = () => {
       >
         <span>הסיפור שלנו</span>
         <svg
-          width="18"
-          height="18"
+          className={styles.scrollArrow}
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

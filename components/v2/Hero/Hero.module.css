@@ -21,7 +21,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 48px var(--gutter) 72px;
+  padding: 48px var(--gutter) 40px;
   color: var(--color-text);
 }
 
@@ -208,7 +208,33 @@
 }
 
 .scrollCue {
-  display: none;
+  /* The hero's gap is 20px; pull in to sit 4px under the play area. */
+  margin-top: -16px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 15px;
+  color: #c3bba8;
+  text-decoration: none;
+}
+
+.scrollArrow {
+  width: 20px;
+  height: 20px;
+  animation: bob 1.8s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
 }
 
 @media (min-width: 768px) {
@@ -286,12 +312,20 @@
     position: absolute;
     bottom: 48px;
     inset-inline-start: var(--gutter);
-    display: flex;
-    align-items: center;
+    margin-top: 0;
+    min-height: 0;
+    flex-direction: row;
+    justify-content: flex-start;
     gap: 10px;
     height: 44px;
     font-size: 17px;
     color: var(--color-text-muted);
+  }
+
+  .scrollArrow {
+    width: 18px;
+    height: 18px;
+    animation: none;
   }
 
   .scrollCue:hover {
@@ -454,7 +488,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ringsOn .ring {
+  .ringsOn .ring,
+  .scrollArrow {
     animation: none;
   }
 }

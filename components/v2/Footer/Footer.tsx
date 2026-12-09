@@ -28,7 +28,7 @@ export const Footer: React.FC = () => (
       alt="לוגו רדיו סבתא"
     />
     <div className={styles.tagline}>תקשיבו לסבתא.</div>
-    <div className={styles.place}>רדיו סבתא · מצפה רמון</div>
+    <div className={styles.place}>רדיו סבתא</div>
     <nav aria-label="ניווט תחתון" className={styles.nav}>
       {LINKS.map(({ href, label }) => (
         <a
